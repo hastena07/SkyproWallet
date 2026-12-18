@@ -1,63 +1,73 @@
 import styled from 'styled-components';
 
 export const Layout = styled.div`
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 24px;
-  align-items: start;
+  display: flex;
+  gap: 32px;              
+  align-items: flex-start;
+  margin-left: 120px;
+  margin-right: 120px;
 
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 1100px) {
+    flex-direction: column;
   }
 `;
 
 export const ChartCard = styled.div`
-  background: white;
-  padding: 24px;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  min-height: 540px;
+  background: #FFFFFF;
+  border-radius: 30px;
+  box-shadow: 0px 20px 67px -12px #00000021;
+  padding: 32px;
+  box-sizing: border-box;
+
+  @media (max-width: 1100px) {
+    width: 100%;
+  }
 `;
 
 export const StatsHeader = styled.div`
-  margin-bottom: 24px;
-`;
-
-export const TotalLabel = styled.div`
-  font-size: 13px;
-  color: #6b7280;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 4px;
+  margin-bottom: 0;
 `;
 
 export const TotalSum = styled.div`
-  font-size: 32px;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 700;
-  color: #1f2937;
+  font-size: 24px;
+  line-height: 100%;
+  letter-spacing: 0;
+  color: #000000;
 `;
 
 export const PeriodText = styled.div`
-  font-size: 13px;
-  color: #9ca3af;
-  margin-top: 4px;
+  margin-top: 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 100%;
+  color: #999999;
 `;
 
 export const ChartContainer = styled.div`
   width: 100%;
-  height: 350px;
+  height: 360px;
+  margin-top: 24px;
 `;
 
 export const ResetButton = styled.button`
   margin-top: 12px;
   background: none;
   border: none;
-  color: #7c3aed;
+  color: #7334EA;
   cursor: pointer;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 500;
+  font-size: 12px;
 `;
 
 export const NoData = styled.p`
-  color: #9ca3af;
+  color: #999999;
   text-align: center;
   padding: 60px 0;
+  font-family: 'Montserrat', sans-serif;
 `;

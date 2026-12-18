@@ -5,48 +5,72 @@ export const Container = styled.div`
   justify-content: center;
   align-items: center;
   background-color: #f8f9fa;
-  padding: 20px;
+  padding: 169px 120px  120px;
 `;
 
 export const Card = styled.div`
   background: white;
-  padding: 40px;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   width: 100%;
-  max-width: 420px;
+  max-width: 379px;
+  min-height: 334px;
+  padding: 32px;
+  border-radius: 30px;
+  box-shadow: 0px 20px 67px -12px #00000021;
+  box-sizing: border-box;
 `;
 
 export const Title = styled.h2`
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
   font-size: 24px;
-  font-weight: 600;
-  margin-bottom: 28px;
+  line-height: 100%;
   text-align: center;
-  color: #1f2937;
+  color: #000000;
+  margin-bottom: 24px;
 `;
 
 export const FormGroup = styled.div`
-  margin-bottom: 18px;
+  margin-bottom: 12px;
   position: relative;
+  width: 100%;
+  max-width: 313px; 
+  margin-left: auto;
+  margin-right: auto;
 `;
 
 export const InputWrapper = styled.div`
   position: relative;
   width: 100%;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  
+  /* Базовое состояние: серая обводка #999999 */
+  border: 0.5px solid #999999;
+  background: white;
+
+  /* Ошибка */
+  ${({ $hasError }) => $hasError && `
+    background: #FFEBEB;
+    border: 0.5px solid #F25050;
+  `}
+
+  /* Успех */
+  ${({ $isValid, $hasError }) => $isValid && !$hasError && `
+    background: #F1EBFD;
+    border: 0.5px solid #7334EA;
+  `}
 `;
 
 export const Input = styled.input`
   width: 100%;
-  padding: 12px 16px;
-  border: 1px solid ${({ $hasError }) => ($hasError ? '#F84D4D' : '#d1d5db')};
-  background-color: white;
-  border-radius: 8px;
-  font-size: 15px;
-  color: #1f2937;
+  padding: 12px;
+  border: none;
+  background: transparent;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  color: #000000; /* При вводе текст становится черным */
   outline: none;
-  transition: border-color 0.2s;
   &::placeholder { color: transparent; }
-  &:focus { border-color: ${({ $hasError }) => ($hasError ? '#F84D4D' : '#7c3aed')}; }
 `;
 
 export const Placeholder = styled.div`
@@ -55,25 +79,22 @@ export const Placeholder = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 12px 16px;
-  font-size: 15px;
-  color: #9ca3af;
+  padding: 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 100%;
   pointer-events: none;
-  display: ${({ $isVisible }) => ($isVisible ? 'block' : 'none')};
+  display: ${({ $isVisible }) => ($isVisible ? 'flex' : 'none')};
+  align-items: center;
+  color: ${({ $hasError, $isValid }) =>
+  $hasError ? '#F25050' : ($isValid ? '#7334EA' : '#999999')};
 `;
-
 
 export const Star = styled.span`
   display: ${({ $showError }) => ($showError ? 'inline' : 'none')};
-  color: #F84D4D;
+  color: #F25050;
   margin-left: 4px;
-`;
-
-export const ErrorText = styled.span`
-  color: #F84D4D;
-  font-size: 12px;
-  margin-top: 6px;
-  display: block;
 `;
 
 export const GlobalErrorText = styled.div`
@@ -81,7 +102,6 @@ export const GlobalErrorText = styled.div`
   font-weight: 400;
   font-size: 12px;
   line-height: 150%;
-  letter-spacing: 0%;
   text-align: center;
   color: #F84D4D;
   margin-top: 16px;
@@ -89,45 +109,55 @@ export const GlobalErrorText = styled.div`
 `;
 
 export const SubmitButton = styled.button`
-  width: 100%;
-  background-color: ${({ $isInvalid }) => ($isInvalid ? '#999999' : '#7c3aed')};
-  color: white;
+ 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 24px 0px 0px 0px;
+  width: 313px;
+  height: 39px;
+  padding: 12px;
+  gap: 12px;
+  border-radius: 6px;
   border: none;
-  padding: 14px;
-  border-radius: 8px;
-  font-size: 15px;
+  background-color: ${({ $isInvalid }) => ($isInvalid ? '#999999' : '#7334EA')};
+  color: #FFFFFF;
+  cursor: ${({ $isInvalid }) => ($isInvalid ? 'not-allowed' : 'pointer')};
+  transition: background-color 0.2s ease;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 600;
-  cursor: pointer;
-  margin-top: 12px;
-  transition: background-color 0.2s;
-
-  &:hover { 
-    background-color: ${({ $isInvalid }) => ($isInvalid ? '#999999' : '#6d28d9')}; 
-  }
+  font-size: 12px;
+  line-height: 100%;
+  letter-spacing: 0px;
+  text-align: center;
 `;
 
 export const SwitchText = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 20px;
+  margin-top: 24px;
   gap: 4px;
 `;
 
-
 export const QuestionText = styled.span`
-  color: #999999;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
   font-size: 12px;
+  line-height: 150%;
+  text-align: center;
+  color: #999999;
 `;
 
-
 export const LinkText = styled.span`
-  color: #999999;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
   font-size: 12px;
+  line-height: 150%;
+  text-align: center;
+  color: #999999;
   cursor: pointer;
-  text-decoration: none;
-  
-  &:hover {
-    text-decoration: underline;
-  }
+  text-decoration: underline; 
+   text-underline-offset: 5px;
+  &:hover { color: #7334EA; } 
 `;

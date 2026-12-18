@@ -1,11 +1,25 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useAppContext } from '../../context/AppContext';
+import CustomCalendar from '../CustomCalendar/CustomCalendar';
 import {
-  Card, Title, FormGroup, Label, Input,
-  ChipsContainer, Chip, SubmitButton,
+  Card, Title, FormGroup, Label, Input, InputWrapper, FieldPlaceholder, Star,
+  ChipsContainer, Chip, ChipIcon, SubmitButton,
 } from './AddExpenseForm.styles';
 
-const CATEGORIES = ['Еда', 'Транспорт', 'Жилье', 'Здоровье', 'Развлечения', 'Образование', 'Другое'];
+const CATEGORIES = [
+  { name: 'Еда',         icon: '/icons/food.png' },
+  { name: 'Транспорт',   icon: '/icons/transport.png' },
+  { name: 'Жилье',       icon: '/icons/housing.png' },
+  { name: 'Развлечения', icon: '/icons/entertainment.png' },
+  { name: 'Образование', icon: '/icons/education.png' },
+  { name: 'Другое',      icon: '/icons/other.png' },
+];
+
+const formatDateDisplay = (iso) => {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+};
 
 const AddExpenseForm = () => {
   const { setExpenses } = useAppContext();
@@ -13,9 +27,36 @@ const AddExpenseForm = () => {
     description: '', category: 'Еда', date: '', amount: '',
   });
   const [errors, setErrors] = useState({});
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(false);
+  const dateRef = useRef(null);
+
+    useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dateRef.current && !dateRef.current.contains(e.target)) {
+        setShowCalendar(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleChange = (field, value) => {
+    setFormData({ ...formData, [field]: value });
+    if (errors[field]) setErrors({ ...errors, [field]: '' });
+  };
+
+  const handleDateSelect = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    handleChange('date', `${y}-${m}-${d}`);
+    setShowCalendar(false);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setIsSubmitted(true);
 
     const newErrors = {};
     if (!formData.description.trim()) newErrors.description = 'Введите описание';
@@ -39,60 +80,103 @@ const AddExpenseForm = () => {
     setExpenses((prev) => [newExpense, ...prev]);
     setFormData({ description: '', category: 'Еда', date: '', amount: '' });
     setErrors({});
+    setIsSubmitted(false);
   };
+
+  const hasErrors = Object.keys(errors).length > 0;
 
   return (
     <Card>
       <Title>Новый расход</Title>
       <form onSubmit={handleSubmit} noValidate>
+        {/* Описание */}
         <FormGroup>
           <Label>Описание</Label>
-          <Input
-            placeholder="Введите описание"
-            $hasError={!!errors.description}
-            value={formData.description}
-            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          />
+          <InputWrapper $hasError={!!errors.description}>
+            {!formData.description && (
+              <FieldPlaceholder data-placeholder $hasError={!!errors.description}>
+                Введите описание
+                <Star $showError={!!errors.description}>*</Star>
+              </FieldPlaceholder>
+            )}
+            <Input
+              $hasError={!!errors.description}
+              value={formData.description}
+              onChange={(e) => handleChange('description', e.target.value)}
+            />
+          </InputWrapper>
         </FormGroup>
 
+        {/* Категория */}
         <FormGroup>
           <Label>Категория</Label>
           <ChipsContainer>
             {CATEGORIES.map((cat) => (
               <Chip
                 type="button"
-                key={cat}
-                $active={formData.category === cat}
-                onClick={() => setFormData({ ...formData, category: cat })}
+                key={cat.name}
+                $active={formData.category === cat.name}
+                onClick={() => handleChange('category', cat.name)}
               >
-                {cat}
+                <ChipIcon src={cat.icon} alt={cat.name} />
+                {cat.name}
               </Chip>
             ))}
           </ChipsContainer>
         </FormGroup>
 
-        <FormGroup>
+        {/* Дата */}
+        <FormGroup ref={dateRef} style={{ position: 'relative' }}>
           <Label>Дата</Label>
-          <Input
-            type="date"
-            $hasError={!!errors.date}
-            value={formData.date}
-            onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-          />
+          <InputWrapper $hasError={!!errors.date}>
+            {!formData.date && (
+              <FieldPlaceholder data-placeholder $hasError={!!errors.date}>
+                Введите дату
+                <Star $showError={!!errors.date}>*</Star>
+              </FieldPlaceholder>
+            )}
+            <Input
+              readOnly
+              $hasError={!!errors.date}
+              value={formatDateDisplay(formData.date)}
+              onClick={() => setShowCalendar((v) => !v)}
+              style={{ cursor: 'pointer' }}
+            />
+          </InputWrapper>
+
+          {showCalendar && (
+            <div style={{ position: 'absolute', zIndex: 20, marginTop: 8 }}>
+              <CustomCalendar
+                mode="single"
+                selectedDate={formData.date ? new Date(formData.date) : null}
+                onDateSelect={handleDateSelect}
+              />
+            </div>
+          )}
         </FormGroup>
 
+        {/* Сумма */}
         <FormGroup>
           <Label>Сумма</Label>
-          <Input
-            type="number"
-            placeholder="Введите сумму"
-            $hasError={!!errors.amount}
-            value={formData.amount}
-            onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-          />
+          <InputWrapper $hasError={!!errors.amount}>
+            {!formData.amount && (
+              <FieldPlaceholder data-placeholder $hasError={!!errors.amount}>
+                Введите сумму
+                <Star $showError={!!errors.amount}>*</Star>
+              </FieldPlaceholder>
+            )}
+            <Input
+              type="number"
+              $hasError={!!errors.amount}
+              value={formData.amount}
+              onChange={(e) => handleChange('amount', e.target.value)}
+            />
+          </InputWrapper>
         </FormGroup>
 
-        <SubmitButton type="submit">Добавить новый расход</SubmitButton>
+        <SubmitButton type="submit" $isInvalid={isSubmitted && hasErrors}>
+          Добавить новый расход
+        </SubmitButton>
       </form>
     </Card>
   );
