@@ -1,12 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
-import { 
-  HeaderBar, 
-  LogoLink, 
-  LogoImage, 
-  NavWrapper, 
-  NavButton, 
-  LogoutButton 
+import {
+  HeaderBar,
+  HeaderContent,
+  LogoLink,
+  LogoImage,
+  NavWrapper,
+  RightBlock,
+  NavButton,
+  LogoutButton,
 } from './Header.styles';
 
 const Header = ({ activePage }) => {
@@ -20,29 +22,35 @@ const Header = ({ activePage }) => {
 
   return (
     <HeaderBar>
-      {}
-      <LogoLink to="/expenses">
-        <LogoImage src="/logo.png" alt="Skypro.Wallet" />
-      </LogoLink>
+      <HeaderContent>
+        <LogoLink to="/expenses">
+          <LogoImage src="/logo.png" alt="Skypro.Wallet" />
+        </LogoLink>
 
-      {}
-      {activePage && (
-        <NavWrapper>
-          <NavButton
-            $active={activePage === 'expenses'}
-            onClick={() => navigate('/expenses')}
-          >
-            Мои расходы
-          </NavButton>
-          <NavButton
-            $active={activePage === 'analytics'}
-            onClick={() => navigate('/analytics')}
-          >
-            Анализ расходов
-          </NavButton>
-          <LogoutButton onClick={handleLogout}>Выйти</LogoutButton>
-        </NavWrapper>
-      )}
+        {/* Навигация и "Выйти" — только если activePage передан */}
+        {activePage && (
+          <>
+            <NavWrapper>
+              <NavButton
+                $active={activePage === 'expenses'}
+                onClick={() => navigate('/expenses')}
+              >
+                Мои расходы
+              </NavButton>
+              <NavButton
+                $active={activePage === 'analytics'}
+                onClick={() => navigate('/analytics')}
+              >
+                Анализ расходов
+              </NavButton>
+            </NavWrapper>
+
+            <RightBlock>
+              <LogoutButton onClick={handleLogout}>Выйти</LogoutButton>
+            </RightBlock>
+          </>
+        )}
+      </HeaderContent>
     </HeaderBar>
   );
 };

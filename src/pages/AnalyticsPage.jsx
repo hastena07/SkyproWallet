@@ -1,43 +1,66 @@
 import { useState, useMemo } from 'react';
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
+  BarChart, Bar, XAxis, ResponsiveContainer, Cell, LabelList,
 } from 'recharts';
 import Header from '../components/Header/Header';
 import CustomCalendar from '../components/CustomCalendar/CustomCalendar';
 import { useAppContext } from '../context/AppContext';
 import { PageWrapper, PageTitle } from '../App.styles';
 import {
-  Layout, ChartCard, StatsHeader, TotalLabel, TotalSum,
-  PeriodText, ChartContainer, ResetButton, NoData,
+  Layout, ChartCard, StatsHeader, TotalSum, PeriodText,
+  ChartContainer, ResetButton, NoData,
 } from './AnalyticsPage.styles';
 
-const COLORS = ['#a78bfa', '#fbbf24', '#60a5fa', '#f472b6', '#34d399', '#f87171', '#c084fc'];
+const CATEGORY_COLORS = {
+  'Еда': '#D9B6FF',
+  'Транспорт': '#FFB53D',
+  'Жилье': '#6EE4FE',
+  'Развлечения': '#B0AEFF',
+  'Образование': '#BCEC30',
+  'Другое': '#FFB9B8',
+};
+
+const CATEGORY_ORDER = [
+  'Еда', 'Транспорт', 'Жилье', 
+  'Развлечения', 'Образование', 'Другое',
+];
 
 const AnalyticsPage = () => {
   const { expenses } = useAppContext();
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [range, setRange] = useState({ start: null, end: null });
 
   const filteredExpenses = useMemo(() => {
-    if (!selectedDate) return expenses;
-    const day = String(selectedDate.getDate()).padStart(2, '0');
-    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-    const formatted = `${day}.${month}.${selectedDate.getFullYear()}`;
-    return expenses.filter((e) => e.date === formatted);
-  }, [expenses, selectedDate]);
+    if (!range.start || !range.end) return expenses;
+    const start = new Date(range.start).setHours(0, 0, 0, 0);
+    const end = new Date(range.end).setHours(0, 0, 0, 0);
+
+    return expenses.filter((e) => {
+      const [d, m, y] = e.date.split('.').map(Number);
+      const date = new Date(y, m - 1, d).getTime();
+      return date >= start && date <= end;
+    });
+  }, [expenses, range]);
 
   const chartData = useMemo(() => {
     const map = {};
     filteredExpenses.forEach((exp) => {
       map[exp.category] = (map[exp.category] || 0) + exp.amount;
     });
-    return Object.entries(map).map(([name, amount]) => ({ name, amount }));
+
+    return CATEGORY_ORDER
+      .filter((cat) => map[cat] !== undefined)
+      .map((name) => ({
+        name,
+        amount: map[name],
+        fill: CATEGORY_COLORS[name] || '#D9B6FF',
+      }));
   }, [filteredExpenses]);
 
   const total = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
   const formatAmount = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
 
-  const periodLabel = selectedDate
-    ? `${String(selectedDate.getDate()).padStart(2, '0')}.${String(selectedDate.getMonth() + 1).padStart(2, '0')}.${selectedDate.getFullYear()}`
+  const periodLabel = range.start && range.end
+    ? `${String(range.start.getDate()).padStart(2, '0')}.${String(range.start.getMonth() + 1).padStart(2, '0')}.${range.start.getFullYear()} — ${String(range.end.getDate()).padStart(2, '0')}.${String(range.end.getMonth() + 1).padStart(2, '0')}.${range.end.getFullYear()}`
     : 'за всё время';
 
   return (
@@ -47,12 +70,9 @@ const AnalyticsPage = () => {
 
       <Layout>
         <div>
-          <CustomCalendar
-            selectedDate={selectedDate}
-            onDateSelect={setSelectedDate}
-          />
-          {selectedDate && (
-            <ResetButton onClick={() => setSelectedDate(null)}>
+          <CustomCalendar range={range} onRangeChange={setRange} />
+          {range.start && (
+            <ResetButton onClick={() => setRange({ start: null, end: null })}>
               Сбросить выбор
             </ResetButton>
           )}
@@ -60,9 +80,8 @@ const AnalyticsPage = () => {
 
         <ChartCard>
           <StatsHeader>
-            <TotalLabel>Общая сумма</TotalLabel>
             <TotalSum>{formatAmount(total)}</TotalSum>
-            <PeriodText>Период: {periodLabel}</PeriodText>
+            <PeriodText>Расходы за {periodLabel}</PeriodText>
           </StatsHeader>
 
           {chartData.length > 0 ? (
@@ -70,22 +89,31 @@ const AnalyticsPage = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={chartData}
-                  margin={{ top: 20, right: 20, left: 0, bottom: 0 }}
+                  margin={{ top: 32, right: 16, left: 0, bottom: 0 }}
+                  barCategoryGap="12"
                 >
                   <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 12, fill: '#6b7280' }}
+                    tick={{ fontSize: 12, fill: '#000000' }}
+                    axisLine={false}
+                    tickLine={false}
                   />
-                  <YAxis tick={{ fontSize: 12, fill: '#6b7280' }} />
-                  <Tooltip formatter={(value) => formatAmount(value)} />
-                  <Bar dataKey="amount" radius={[6, 6, 0, 0]}>
-                    {chartData.map((_, index) => (
-                      <Cell
-                        key={index}
-                        fill={COLORS[index % COLORS.length]}
-                      />
-                    ))}
-                  </Bar>
+                  <Bar dataKey="amount" barSize={94} radius={[12, 12, 12, 12]}>
+                  <LabelList
+                     dataKey="amount"
+                     position="top"
+                     formatter={(v) => new Intl.NumberFormat('ru-RU').format(v) + ' ₽'}
+                      style={{
+                     fontFamily: 'Montserrat, sans-serif',
+                      fontWeight: 600,
+                     fontSize: 16,
+                    fill: '#000000',
+                    }}
+                  />
+  {chartData.map((entry) => (
+    <Cell key={entry.name} fill={entry.fill} />
+  ))}
+</Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
