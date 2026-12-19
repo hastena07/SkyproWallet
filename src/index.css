@@ -7,14 +7,14 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Montserrat', sans-serif;
   background-color: #f8f9fa;
   color: #1f2937;
   -webkit-font-smoothing: antialiased;
 }
 
 button, input, select {
-  font-family: inherit;
+  font-family: 'Montserrat', sans-serif;
 }
 
 a {

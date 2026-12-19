@@ -11,8 +11,7 @@ export const Card = styled.div`
 export const Title = styled.h3`
  font-family: Montserrat;
  font-weight: 700;
- font-style: Bold;
- font-size: 24px;
+  font-size: 24px;
  color: #000000;
  margin-bottom: 24px;
  vertical-align: middle;

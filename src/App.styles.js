@@ -9,7 +9,6 @@ export const PageWrapper = styled.div`
 export const PageTitle = styled.h1`
  font-family: Montserrat;
 font-weight: 700;
-font-style: Bold;
 font-size: 32px;
 line-height: 150%;
 letter-spacing: 0px;
