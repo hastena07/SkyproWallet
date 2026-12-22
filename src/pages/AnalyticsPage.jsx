@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   BarChart, Bar, XAxis, ResponsiveContainer, Cell, LabelList,
 } from 'recharts';
 import Header from '../components/Header/Header';
 import CustomCalendar from '../components/CustomCalendar/CustomCalendar';
 import { useAppContext } from '../context/AppContext';
+import { transactionsApi } from '../api/transactions';
 import { PageWrapper, PageTitle } from '../App.styles';
 import {
   Layout, ChartCard, StatsHeader, TotalSum, PeriodText,
@@ -21,32 +22,40 @@ const CATEGORY_COLORS = {
 };
 
 const CATEGORY_ORDER = [
-  'Еда', 'Транспорт', 'Жилье', 
+  'Еда', 'Транспорт', 'Жилье',
   'Развлечения', 'Образование', 'Другое',
 ];
+
+const toISO = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
 
 const AnalyticsPage = () => {
   const { expenses } = useAppContext();
   const [range, setRange] = useState({ start: null, end: null });
+  const [filteredExpenses, setFilteredExpenses] = useState(expenses);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const filteredExpenses = useMemo(() => {
-    if (!range.start || !range.end) return expenses;
-    const start = new Date(range.start).setHours(0, 0, 0, 0);
-    const end = new Date(range.end).setHours(0, 0, 0, 0);
-
-    return expenses.filter((e) => {
-      const [d, m, y] = e.date.split('.').map(Number);
-      const date = new Date(y, m - 1, d).getTime();
-      return date >= start && date <= end;
-    });
-  }, [expenses, range]);
+  useEffect(() => {
+    if (!range.start || !range.end) {
+      setFilteredExpenses(expenses);
+      return;
+    }
+    setIsLoading(true);
+    transactionsApi.getAll({ from: toISO(range.start), to: toISO(range.end) })
+      .then(setFilteredExpenses)
+      .catch((e) => console.error(e))
+      .finally(() => setIsLoading(false));
+  }, [range, expenses]);
 
   const chartData = useMemo(() => {
     const map = {};
     filteredExpenses.forEach((exp) => {
       map[exp.category] = (map[exp.category] || 0) + exp.amount;
     });
-
     return CATEGORY_ORDER
       .filter((cat) => map[cat] !== undefined)
       .map((name) => ({
@@ -84,7 +93,9 @@ const AnalyticsPage = () => {
             <PeriodText>Расходы за {periodLabel}</PeriodText>
           </StatsHeader>
 
-          {chartData.length > 0 ? (
+          {isLoading ? (
+            <NoData>Загрузка...</NoData>
+          ) : chartData.length > 0 ? (
             <ChartContainer>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -99,21 +110,21 @@ const AnalyticsPage = () => {
                     tickLine={false}
                   />
                   <Bar dataKey="amount" barSize={94} radius={[12, 12, 12, 12]}>
-                  <LabelList
-                     dataKey="amount"
-                     position="top"
-                     formatter={(v) => new Intl.NumberFormat('ru-RU').format(v) + ' ₽'}
+                    <LabelList
+                      dataKey="amount"
+                      position="top"
+                      formatter={(v) => new Intl.NumberFormat('ru-RU').format(v) + ' ₽'}
                       style={{
-                     fontFamily: 'Montserrat, sans-serif',
-                      fontWeight: 600,
-                     fontSize: 16,
-                    fill: '#000000',
-                    }}
-                  />
-  {chartData.map((entry) => (
-    <Cell key={entry.name} fill={entry.fill} />
-  ))}
-</Bar>
+                        fontFamily: 'Montserrat, sans-serif',
+                        fontWeight: 600,
+                        fontSize: 16,
+                        fill: '#000000',
+                      }}
+                    />
+                    {chartData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.fill} />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>

@@ -1,7 +1,6 @@
 import styled from 'styled-components';
 
 export const Card = styled.div`
-  margin-right: 120px;
   border-radius: 30px;
   background: #FFFFFF;
   box-shadow: 0px 20px 67px -12px #00000021;
@@ -61,38 +60,10 @@ export const Input = styled.input`
   outline: none;
   font-family: 'Montserrat', sans-serif;
   box-sizing: border-box;
-  cursor: pointer;
 
   &:focus {
     border-color: ${({ $hasError }) => ($hasError ? '#F25050' : '#7c3aed')};
-    cursor: text;
   }
-
-    &[type='date']::-webkit-calendar-picker-indicator {
-    opacity: 0;
-    transition: opacity 0.2s;
-    cursor: pointer;
-  }
-
-  &[type='date']::-webkit-datetime-edit {
-    color: transparent;
-  }
-
-  &[type='date']:focus::-webkit-calendar-picker-indicator {
-    opacity: 1;
-  }
-
-  &[type='date']:focus::-webkit-datetime-edit {
-    color: #000000;
-  }
-
-  ${({ $hasValue }) =>
-    $hasValue &&
-    `
-    &[type='date']::-webkit-datetime-edit {
-      color: #000000;
-    }
-  `}
 `;
 
 export const FieldPlaceholder = styled.div`
@@ -159,10 +130,12 @@ export const SubmitButton = styled.button`
   border-radius: 8px;
   font-size: 15px;
   font-weight: 600;
-  cursor: ${({ $isInvalid }) => ($isInvalid ? 'not-allowed' : 'pointer')};
-   transition: background-color 0.2s;
+  cursor: ${({ $isInvalid, disabled }) => ($isInvalid || disabled ? 'not-allowed' : 'pointer')};
+  transition: background-color 0.2s;
+  opacity: ${({ disabled }) => (disabled ? 0.7 : 1)};
 
   &:hover {
-    background-color: ${({ $isInvalid }) => ($isInvalid ? '#999999' : '#7334EA')};
+    background-color: ${({ $isInvalid, disabled }) =>
+      $isInvalid || disabled ? '#999999' : '#7334EA'};
   }
 `;
