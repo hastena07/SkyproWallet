@@ -1,22 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
 import {
-  HeaderBar,
-  HeaderContent,
-  LogoLink,
-  LogoImage,
-  NavWrapper,
-  RightBlock,
-  NavButton,
-  LogoutButton,
+  HeaderBar, HeaderContent, LogoLink, LogoImage,
+  NavWrapper, RightBlock, NavButton, LogoutButton,
 } from './Header.styles';
 
 const Header = ({ activePage }) => {
   const navigate = useNavigate();
-  const { setIsAuth } = useAppContext();
+  const { logout } = useAppContext();
 
   const handleLogout = () => {
-    setIsAuth(false);
+    logout();
     navigate('/login');
   };
 
@@ -27,24 +21,16 @@ const Header = ({ activePage }) => {
           <LogoImage src="/logo.png" alt="Skypro.Wallet" />
         </LogoLink>
 
-        {/* Навигация и "Выйти" — только если activePage передан */}
         {activePage && (
           <>
             <NavWrapper>
-              <NavButton
-                $active={activePage === 'expenses'}
-                onClick={() => navigate('/expenses')}
-              >
+              <NavButton $active={activePage === 'expenses'} onClick={() => navigate('/expenses')}>
                 Мои расходы
               </NavButton>
-              <NavButton
-                $active={activePage === 'analytics'}
-                onClick={() => navigate('/analytics')}
-              >
+              <NavButton $active={activePage === 'analytics'} onClick={() => navigate('/analytics')}>
                 Анализ расходов
               </NavButton>
             </NavWrapper>
-
             <RightBlock>
               <LogoutButton onClick={handleLogout}>Выйти</LogoutButton>
             </RightBlock>

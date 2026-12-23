@@ -5,7 +5,6 @@ export const Wrapper = styled.div`
   border-radius: 30px;
   background: #FFFFFF;
   box-shadow: 0px 20px 67px -12px #00000021;
-  margin-left: 120px;
   overflow: hidden;
 `;
 

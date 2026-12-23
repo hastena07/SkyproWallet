@@ -1,24 +1,69 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { authApi } from '../api/auth';
+import { transactionsApi } from '../api/transactions';
+import { tokenStorage } from '../api/client';
 
 const AppContext = createContext();
 
-const initialExpenses = [
-  { id: 1, description: 'Пятерочка', category: 'Еда', date: '03.07.2024', amount: 3500 },
-  { id: 2, description: 'Шаболов Тайс', category: 'Транспорт', date: '03.07.2024', amount: 700 },
-  { id: 3, description: 'Додо Пицца', category: 'Еда', date: '03.07.2024', amount: 1200 },
-  { id: 4, description: 'Кинотеатр', category: 'Развлечения', date: '03.07.2024', amount: 800 },
-  { id: 5, description: 'Магнит', category: 'Еда', date: '02.07.2024', amount: 1200 },
-  { id: 6, description: 'Пятерочка', category: 'Еда', date: '02.07.2024', amount: 3500 },
-  { id: 7, description: 'Лукойл', category: 'Транспорт', date: '02.07.2024', amount: 2500 },
-  { id: 8, description: 'Дом.ру', category: 'Жилье', date: '01.07.2024', amount: 800 },
-];
-
 export const AppProvider = ({ children }) => {
-  const [isAuth, setIsAuth] = useState(false);
-  const [expenses, setExpenses] = useState(initialExpenses);
+  const [isAuth, setIsAuth] = useState(() => Boolean(tokenStorage.get()));
+  const [expenses, setExpenses] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  // Загрузка расходов при входе
+  useEffect(() => {
+    if (!isAuth) { setExpenses([]); return; }
+    setLoading(true);
+    setError('');
+    transactionsApi.getAll()
+      .then(setExpenses)
+      .catch((e) => {
+        if (e.status === 401) {
+          tokenStorage.clear();
+          setIsAuth(false);
+        }
+        setError(e.message);
+      })
+      .finally(() => setLoading(false));
+  }, [isAuth]);
+
+  const login = useCallback(async (login, password) => {
+    const { token } = await authApi.login({ login, password });
+    if (!token) throw new Error('Сервер не вернул токен');
+    setIsAuth(true);
+  }, []);
+
+  const register = useCallback(async (login, name, password) => {
+    const { token } = await authApi.register({ login, name, password });
+    if (!token) throw new Error('Сервер не вернул токен');
+    setIsAuth(true);
+  }, []);
+
+  const logout = useCallback(() => {
+    authApi.logout();
+    setIsAuth(false);
+    setExpenses([]);
+  }, []);
+
+
+  const addExpense = useCallback(async (payload) => {
+    const updatedList = await transactionsApi.create(payload);
+    setExpenses(updatedList);
+  }, []);
+
+  const deleteExpense = useCallback(async (id) => {
+    const updatedList = await transactionsApi.remove(id);
+    setExpenses(updatedList);
+  }, []);
 
   return (
-    <AppContext.Provider value={{ isAuth, setIsAuth, expenses, setExpenses }}>
+    <AppContext.Provider value={{
+      isAuth, setIsAuth, loading, error,
+      expenses, setExpenses,
+      login, register, logout,
+      addExpense, deleteExpense,
+    }}>
       {children}
     </AppContext.Provider>
   );

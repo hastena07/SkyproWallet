@@ -109,12 +109,12 @@ export const GlobalErrorText = styled.div`
 `;
 
 export const SubmitButton = styled.button`
- 
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 24px 0px 0px 0px;
-  width: 313px;
+  margin: 24px auto 0;
+  width: 100%;
+  max-width: 313px;
   height: 39px;
   padding: 12px;
   gap: 12px;
@@ -128,7 +128,6 @@ export const SubmitButton = styled.button`
   font-weight: 600;
   font-size: 12px;
   line-height: 100%;
-  letter-spacing: 0px;
   text-align: center;
 `;
 
