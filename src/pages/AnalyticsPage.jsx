@@ -6,6 +6,8 @@ import Header from '../components/Header/Header';
 import CustomCalendar from '../components/CustomCalendar/CustomCalendar';
 import { useAppContext } from '../context/AppContext';
 import { transactionsApi } from '../api/transactions';
+import { CATEGORY_ORDER_RU } from '../api/categories';
+import { toISO, formatPeriodLabel } from '../api/dates';
 import { PageWrapper, PageTitle } from '../App.styles';
 import {
   Layout, ChartCard, StatsHeader, TotalSum, PeriodText,
@@ -21,18 +23,6 @@ const CATEGORY_COLORS = {
   'Другое': '#FFB9B8',
 };
 
-const CATEGORY_ORDER = [
-  'Еда', 'Транспорт', 'Жилье',
-  'Развлечения', 'Образование', 'Другое',
-];
-
-const toISO = (date) => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
-
 const AnalyticsPage = () => {
   const { expenses } = useAppContext();
   const [range, setRange] = useState({ start: null, end: null });
@@ -45,7 +35,8 @@ const AnalyticsPage = () => {
       return;
     }
     setIsLoading(true);
-    transactionsApi.getAll({ from: toISO(range.start), to: toISO(range.end) })
+    transactionsApi
+      .getByPeriod(toISO(range.start), toISO(range.end))
       .then(setFilteredExpenses)
       .catch((e) => console.error(e))
       .finally(() => setIsLoading(false));
@@ -56,7 +47,7 @@ const AnalyticsPage = () => {
     filteredExpenses.forEach((exp) => {
       map[exp.category] = (map[exp.category] || 0) + exp.amount;
     });
-    return CATEGORY_ORDER
+    return CATEGORY_ORDER_RU
       .filter((cat) => map[cat] !== undefined)
       .map((name) => ({
         name,
@@ -68,9 +59,7 @@ const AnalyticsPage = () => {
   const total = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
   const formatAmount = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
 
-  const periodLabel = range.start && range.end
-    ? `${String(range.start.getDate()).padStart(2, '0')}.${String(range.start.getMonth() + 1).padStart(2, '0')}.${range.start.getFullYear()} — ${String(range.end.getDate()).padStart(2, '0')}.${String(range.end.getMonth() + 1).padStart(2, '0')}.${range.end.getFullYear()}`
-    : 'за всё время';
+  const periodLabel = formatPeriodLabel(range.start, range.end);
 
   return (
     <PageWrapper>
@@ -90,7 +79,11 @@ const AnalyticsPage = () => {
         <ChartCard>
           <StatsHeader>
             <TotalSum>{formatAmount(total)}</TotalSum>
-            <PeriodText>Расходы за {periodLabel}</PeriodText>
+            <PeriodText>
+              {periodLabel === 'за всё время'
+                ? 'Расходы за всё время'
+                : `Расходы за ${periodLabel}`}
+            </PeriodText>
           </StatsHeader>
 
           {isLoading ? (

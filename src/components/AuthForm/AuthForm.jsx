@@ -7,12 +7,10 @@ import {
   SubmitButton, SwitchText, QuestionText, LinkText, GlobalErrorText,
 } from './AuthForm.styles';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 const AuthForm = ({ type }) => {
   const navigate = useNavigate();
   const { login, register } = useAppContext();
-  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [formData, setFormData] = useState({ name: '', login: '', password: '' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -21,13 +19,13 @@ const AuthForm = ({ type }) => {
   const isRegister = type === 'register';
 
   const isValidName = formData.name.trim().length > 0;
-  const isValidEmail = EMAIL_RE.test(formData.email);
+  const isValidLogin = formData.login.trim().length >= 3;
   const isValidPassword = formData.password.length >= 6;
 
   const validate = () => {
     const newErrors = {};
     if (isRegister && !isValidName) newErrors.name = 'Введите имя';
-    if (!isValidEmail) newErrors.email = 'Введите корректный email';
+    if (!isValidLogin) newErrors.login = 'Логин должен быть не менее 3 символов';
     if (!isValidPassword) newErrors.password = 'Пароль должен быть не менее 6 символов';
     return newErrors;
   };
@@ -50,9 +48,9 @@ const AuthForm = ({ type }) => {
     setIsLoading(true);
     try {
       if (isRegister) {
-        await register(formData.name, formData.email, formData.password);
+        await register(formData.login, formData.name, formData.password);
       } else {
-        await login(formData.email, formData.password);
+        await login(formData.login, formData.password);
       }
       navigate('/expenses');
     } catch (err) {
@@ -90,14 +88,14 @@ const AuthForm = ({ type }) => {
             )}
 
             <FormGroup>
-              <InputWrapper $hasError={!!errors.email} $isValid={isValidEmail}>
-                <Placeholder $isVisible={!formData.email} $hasError={!!errors.email} $isValid={isValidEmail}>
-                  Эл. почта<Star $showError={!!errors.email}>*</Star>
+              <InputWrapper $hasError={!!errors.login} $isValid={isValidLogin}>
+                <Placeholder $isVisible={!formData.login} $hasError={!!errors.login} $isValid={isValidLogin}>
+                  Логин<Star $showError={!!errors.login}>*</Star>
                 </Placeholder>
                 <Input
-                  type="email" autoComplete="off"
-                  value={formData.email}
-                  onChange={(e) => handleChange('email', e.target.value)}
+                  type="text" autoComplete="off"
+                  value={formData.login}
+                  onChange={(e) => handleChange('login', e.target.value)}
                 />
               </InputWrapper>
             </FormGroup>

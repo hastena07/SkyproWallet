@@ -1,33 +1,42 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '../api/auth';
 import { transactionsApi } from '../api/transactions';
-import { storage } from '../api/storage';
+import { tokenStorage } from '../api/client';
 
 const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
-  const [isAuth, setIsAuth] = useState(() => Boolean(storage.getToken()));
+  const [isAuth, setIsAuth] = useState(() => Boolean(tokenStorage.get()));
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
+  // Загрузка расходов при входе
   useEffect(() => {
     if (!isAuth) { setExpenses([]); return; }
     setLoading(true);
+    setError('');
     transactionsApi.getAll()
       .then(setExpenses)
-      .catch((e) => { console.error(e); })
+      .catch((e) => {
+        if (e.status === 401) {
+          tokenStorage.clear();
+          setIsAuth(false);
+        }
+        setError(e.message);
+      })
       .finally(() => setLoading(false));
   }, [isAuth]);
 
-  const login = useCallback(async (email, password) => {
-    const { token } = await authApi.login(email, password);
-    storage.setToken(token);
+  const login = useCallback(async (login, password) => {
+    const { token } = await authApi.login({ login, password });
+    if (!token) throw new Error('Сервер не вернул токен');
     setIsAuth(true);
   }, []);
 
-  const register = useCallback(async (name, email, password) => {
-    const { token } = await authApi.register(name, email, password);
-    storage.setToken(token);
+  const register = useCallback(async (login, name, password) => {
+    const { token } = await authApi.register({ login, name, password });
+    if (!token) throw new Error('Сервер не вернул токен');
     setIsAuth(true);
   }, []);
 
@@ -37,20 +46,20 @@ export const AppProvider = ({ children }) => {
     setExpenses([]);
   }, []);
 
+
   const addExpense = useCallback(async (payload) => {
-    const created = await transactionsApi.create(payload);
-    setExpenses((prev) => [created, ...prev]);
-    return created;
+    const updatedList = await transactionsApi.create(payload);
+    setExpenses(updatedList);
   }, []);
 
   const deleteExpense = useCallback(async (id) => {
-    await transactionsApi.remove(id);
-    setExpenses((prev) => prev.filter((e) => e.id !== id));
+    const updatedList = await transactionsApi.remove(id);
+    setExpenses(updatedList);
   }, []);
 
   return (
     <AppContext.Provider value={{
-      isAuth, setIsAuth, loading,
+      isAuth, setIsAuth, loading, error,
       expenses, setExpenses,
       login, register, logout,
       addExpense, deleteExpense,

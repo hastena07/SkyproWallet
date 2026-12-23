@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
+import { formatDisplay } from '../../api/dates';
 import {
   Wrapper, TableHeader, TableTitle, Table,
   Th, Tr, Td, Actions, IconButton,
@@ -7,12 +8,6 @@ import {
 
 const formatAmount = (amount) =>
   new Intl.NumberFormat('ru-RU').format(amount) + ' ₽';
-
-const formatDate = (iso) => {
-  if (!iso) return '';
-  const [y, m, d] = iso.split('-');
-  return `${d}.${m}.${y}`;
-};
 
 const ExpensesTable = () => {
   const { expenses, deleteExpense, loading } = useAppContext();
@@ -64,7 +59,7 @@ const ExpensesTable = () => {
               <Tr key={exp.id}>
                 <Td>{exp.description}</Td>
                 <Td>{exp.category}</Td>
-                <Td>{formatDate(exp.date)}</Td>
+                <Td>{formatDisplay(exp.date)}</Td>
                 <Td>{formatAmount(exp.amount)}</Td>
                 <Td>
                   <Actions>
